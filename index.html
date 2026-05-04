@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Variant Generator</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f0f2f5; color: #333; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #d93025; margin-bottom: 20px; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { width: 100%; padding: 15px; background: #1a73e8; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 20px; transition: 0.3s; }
+        button:hover { background: #1557b0; }
+        textarea { width: 100%; height: 250px; margin-top: 20px; padding: 12px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; font-size: 14px; background: #fafafa; }
+        .info { font-size: 13px; color: #666; margin-top: 10px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gmail Biến Thể All-In-One</h2>
+    
+    <label>Nhập tên Gmail gốc (không kèm @gmail.com):</label>
+    <input type="text" id="emailInput" placeholder="Ví dụ: nguyenvana">
+
+    <div class="grid">
+        <div>
+            <label>Phương thức:</label>
+            <select id="method">
+                <option value="dot">Dấu chấm (Dot Trick)</option>
+                <option value="plus">Dấu cộng (Plus Trick)</option>
+                <option value="domain">Đuôi @googlemail.com</option>
+                <option value="all">Kết hợp tất cả</option>
+            </select>
+        </div>
+        <div>
+            <label>Số lượng (cho Dấu cộng):</label>
+            <input type="number" id="plusCount" value="10" min="1" max="100">
+        </div>
+    </div>
+
+    <button onclick="generate()">TẠO DANH SÁCH BIẾN THỂ</button>
+
+    <textarea id="result" readonly placeholder="Danh sách email biến thể sẽ xuất hiện tại đây..."></textarea>
+    
+    <div class="info">
+        <b>Hướng dẫn các cách:</b><br>
+        • <b>Dot Trick:</b> Thêm dấu chấm vào giữa các chữ cái (Google bỏ qua dấu chấm).<br>
+        • <b>Plus Trick:</b> Thêm "+chu_ky" vào sau tên (Ví dụ: +game, +fb).<br>
+        • <b>Googlemail:</b> Đổi đuôi thành @googlemail.com (Vẫn gửi về @gmail.com).
+    </div>
+</div>
+
+<script>
+    function generate() {
+        let rawEmail = document.getElementById('emailInput').value.trim();
+        if (!rawEmail) return alert("Vui lòng nhập tên Gmail!");
+        
+        let name = rawEmail.split('@')[0].replace(/\./g, ""); // Xóa dấu chấm cũ nếu có
+        let method = document.getElementById('method').value;
+        let results = [];
+
+        if (method === "dot" || method === "all") {
+            let n = name.length;
+            for (let i = 0; i < (1 << (n - 1)); i++) {
+                let variant = "";
+                for (let j = 0; j < n; j++) {
+                    variant += name[j];
+                    if ((i >> j) & 1) variant += ".";
+                }
+                results.push(variant + "@gmail.com");
+            }
+        }
+
+        if (method === "plus" || method === "all") {
+            let count = parseInt(document.getElementById('plusCount').value);
+            for (let i = 1; i <= count; i++) {
+                results.push(name + "+" + i + "@gmail.com");
+            }
+        }
+
+        if (method === "domain" || method === "all") {
+            results.push(name + "@googlemail.com");
+        }
+
+        // Loại bỏ trùng lặp và hiển thị
+        let uniqueResults = [...new Set(results)];
+        document.getElementById('result').value = uniqueResults.join('\n');
+    }
+</script>
+
+</body>
+</html>
